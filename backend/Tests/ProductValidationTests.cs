@@ -37,4 +37,26 @@ public sealed class ProductValidationTests
         Assert.Contains(result.Errors, error => error.PropertyName.Contains(nameof(request.Variants)));
         Assert.Contains(result.Errors, error => error.PropertyName.Contains(nameof(request.Images)));
     }
+
+    [Fact]
+    public void CreateRequest_RejectsZeroPrice()
+    {
+        var request = new CreateProductRequest("Hat", "", 0, [], []);
+
+        var result = new CreateProductRequestValidator().Validate(request);
+
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(request.BasePrice));
+    }
+
+    [Fact]
+    public void ProductImageUploadRules_RecognizesSupportedFormatsAndRejectsOtherFiles()
+    {
+        byte[] pngHeader = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        byte[] unsupportedHeader = [0x00, 0x01, 0x02, 0x03];
+
+        Assert.True(ProductImageUploadRules.TryDetectFormat(pngHeader, out var contentType, out var extension));
+        Assert.Equal("image/png", contentType);
+        Assert.Equal(".png", extension);
+        Assert.False(ProductImageUploadRules.TryDetectFormat(unsupportedHeader, out _, out _));
+    }
 }

@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:8080
+@adminToken = replace-with-admin-access-token
+@productId = replace-with-product-guid
+
+### Public catalog: active products only
+GET {{baseUrl}}/api/products
+
+### Public product details
+GET {{baseUrl}}/api/products/{{productId}}
+
+### Admin catalog: includes inactive products
+GET {{baseUrl}}/api/products/admin
+Authorization: Bearer {{adminToken}}
+
+### Upload a product image (replace the file path with a local image)
+POST {{baseUrl}}/api/products/images
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=MDRNBoundary
+
+--MDRNBoundary
+Content-Disposition: form-data; name="file"; filename="nightstar.jpg"
+Content-Type: image/jpeg
+
+< ./nightstar.jpg
+--MDRNBoundary--
+
+### Create a product
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Nightstar",
+  "description": "Gorra con ajuste y detalles bordados.",
+  "basePrice": 19990,
+  "variants": [
+    {
+      "color": "Negro",
+      "size": "Única",
+      "stock": 12,
+      "sku": "NS-001"
+    }
+  ],
+  "images": [
+    {
+      "url": "https://example.com/nightstar.jpg",
+      "altText": "Gorra Nightstar negra",
+      "sortOrder": 0
+    }
+  ]
+}
+
+### Update product details and inventory
+PUT {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Nightstar",
+  "description": "Descripción actualizada.",
+  "basePrice": 21990,
+  "active": true,
+  "variants": [
+    {
+      "color": "Negro",
+      "size": "Única",
+      "stock": 10,
+      "sku": "NS-001"
+    }
+  ],
+  "images": []
+}
+
+### Soft-delete a product (deactivates it in the storefront)
+DELETE {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{adminToken}}

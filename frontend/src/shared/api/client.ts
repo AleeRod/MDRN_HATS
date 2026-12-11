@@ -48,7 +48,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
 async function sendRequest(url: string, init: RequestInit) {
   const headers = new Headers(init.headers)
-  if (init.body && !headers.has('Content-Type')) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  if (init.body && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -90,6 +91,16 @@ async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     if (typeof body === 'object' && body !== null && 'error' in body) {
       throw new Error(String(body.error))
+    }
+    if (Array.isArray(body)) {
+      const messages = body
+        .filter((item): item is { message: string } =>
+          typeof item === 'object' && item !== null &&
+          'message' in item && typeof item.message === 'string')
+        .map((item) => item.message)
+      if (messages.length > 0) {
+        throw new Error(messages.join(' '))
+      }
     }
     throw new Error(`Request failed with status ${response.status}.`)
   }

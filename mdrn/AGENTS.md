@@ -1,5 +1,5 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Instrucciones de agentes para `mdrn/`
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Lee [`../PROJECT_GUIDE.md`](../PROJECT_GUIDE.md), sección **Subproyecto independiente `mdrn/`**, antes de modificar esta carpeta.
+
+`mdrn/` usa Next.js y Prisma de forma independiente; no es el frontend conectado a la API .NET. Mantén separadas sus variables, esquema y migraciones. Consulta la documentación de las versiones instaladas antes de modificar esas herramientas.

@@ -1,5 +1,7 @@
 # Base de datos de MDRN_HATS
 
+> Para el contexto integral del proyecto, estado de funcionalidades, configuración y comandos, consulta [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md). Este archivo conserva el detalle ampliado del esquema y las migraciones.
+
 ## Alcance y estado
 
 La API usa PostgreSQL en Supabase mediante EF Core y Npgsql. El esquema de la
@@ -49,13 +51,19 @@ La cuenta administradora inicial solo se crea si se configuran `Admin:Email` y
 | --- | --- |
 | `Products` | Producto base: nombre, descripción, precio base (`numeric(12,2)`), fechas de creación/actualización y `Active`. `Active=false` permite desactivarlo sin borrarlo. Puede pertenecer a un `Drop`; el vínculo es opcional. |
 | `ProductVariants` | Variantes vendibles de un producto: color, talla, SKU y stock actual. Cada variante pertenece a un producto; el SKU tiene índice único. El stock vive aquí, no en `Products`. |
-| `ProductImages` | URLs de imágenes, texto alternativo y orden de presentación. No almacena los archivos de imagen; solo sus URLs. |
+| `ProductImages` | URLs de imágenes, texto alternativo y orden de presentación. Los archivos viven en el bucket `product-images` de Supabase Storage; esta tabla conserva solo sus URLs. |
 | `Drops` | Colecciones o lanzamientos: nombre, descripción, slug, colaborador, banner, colores de tema, periodo opcional y estado activo. El slug es único. |
 | `PickupPoints` | Puntos de recogida: nombre, dirección, instrucciones opcionales y estado activo. Las órdenes guardan además una copia histórica del nombre y dirección elegidos. |
 
 `Products.Name` admite hasta 200 caracteres; `Description`, 4000. Los SKU
 admiten 100 caracteres y son únicos. Las imágenes se ordenan por
 `(ProductId, SortOrder)`.
+
+El bucket público `product-images` sirve las imágenes del catálogo a los
+visitantes de la tienda. Las cargas se realizan mediante `POST /api/products/images`,
+protegido por el rol `Admin`; la API usa `Supabase:SecretKey` en el servidor y
+no expone esa clave al navegador. Se aceptan imágenes JPEG, PNG y WebP de hasta
+2 MB cada una.
 
 Los slugs de `Drops` deben tener formato de minúsculas, números y guiones
 (`^[a-z0-9-]+$`). Los colores de tema, cuando se especifican, deben tener formato

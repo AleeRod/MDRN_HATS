@@ -37,6 +37,7 @@ public static class DependencyInjection
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddHttpClient<IProductImageStorage, SupabaseProductImageStorage>();
         return services;
     }
 

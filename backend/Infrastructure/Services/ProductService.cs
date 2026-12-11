@@ -10,12 +10,25 @@ namespace MDRN_HATS.Infrastructure.Services;
 public sealed class ProductService(AppDbContext dbContext) : IProductService
 {
     public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken)
+        => await GetProductsAsync(activeOnly: true, cancellationToken);
+
+    public async Task<IReadOnlyList<ProductResponse>> GetAllForAdminAsync(CancellationToken cancellationToken)
+        => await GetProductsAsync(activeOnly: false, cancellationToken);
+
+    private async Task<IReadOnlyList<ProductResponse>> GetProductsAsync(
+        bool activeOnly,
+        CancellationToken cancellationToken)
     {
-        var products = await dbContext.Products
+        IQueryable<Product> query = dbContext.Products
             .AsNoTracking()
-            .Where(product => product.Active)
             .Include(product => product.Variants)
-            .Include(product => product.Images)
+            .Include(product => product.Images);
+        if (activeOnly)
+        {
+            query = query.Where(product => product.Active);
+        }
+
+        var products = await query
             .OrderBy(product => product.Name)
             .ToListAsync(cancellationToken);
         return products.Select(Map).ToList();
@@ -54,7 +67,7 @@ public sealed class ProductService(AppDbContext dbContext) : IProductService
         var product = await dbContext.Products
             .Include(item => item.Variants)
             .Include(item => item.Images)
-            .SingleOrDefaultAsync(item => item.Id == id && item.Active, cancellationToken);
+            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
         if (product is null)
         {
             return null;
@@ -75,6 +88,7 @@ public sealed class ProductService(AppDbContext dbContext) : IProductService
         dbContext.ProductImages.RemoveRange(product.Images);
         product.Images.Clear();
         ApplyDetails(product, request.Name, request.Description, request.BasePrice);
+        product.Active = request.Active;
         foreach (var input in request.Variants)
         {
             if (variantsBySku.TryGetValue(input.Sku.Trim(), out var existingVariant))
@@ -191,5 +205,6 @@ public sealed class ProductService(AppDbContext dbContext) : IProductService
             product.Images
                 .OrderBy(image => image.SortOrder)
                 .Select(image => new ProductImageInput(image.Url, image.AltText, image.SortOrder))
-                .ToList());
+                .ToList(),
+            product.Active);
 }

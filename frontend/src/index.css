@@ -18,3 +18,37 @@ button,
 input {
   font: inherit;
 }
+
+button,
+a {
+  cursor: pointer;
+}
+
+.hero-grid,
+.video-grid {
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.hero-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 78% 44%, rgba(255, 255, 255, 0.08), transparent 18%);
+}
+
+.collection-image {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 45%),
+    #d4d0c7;
+}
+
+.video-grid {
+  background:
+    linear-gradient(90deg, rgba(20, 20, 20, 0.15) 1px, transparent 1px),
+    linear-gradient(rgba(20, 20, 20, 0.12) 1px, transparent 1px),
+    linear-gradient(135deg, #77736b 0%, #aaa69e 48%, #67645e 100%);
+  background-size: 48px 48px, 48px 48px, auto;
+}
